@@ -1,0 +1,24 @@
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+      - /app/.venv # Isolates the container's uv virtual environment
+    environment:
+      - CORS_ORIGINS=http://localhost:3000
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules # Isolates the container's node_modules
+      - /app/.next # Isolates Next.js build cache
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8000
+      - WATCHPACK_POLLING=true # Ensures hot-reload works reliably inside Docker
+    depends_on:
+      - backend
