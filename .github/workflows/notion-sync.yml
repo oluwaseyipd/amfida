@@ -1,0 +1,25 @@
+name: Sync commits to Notion
+
+on:
+  push:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: notion-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node .github/scripts/notion-sync.mjs
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          TASKS_SOURCE_ID: 446745bd-8d80-81e0-ae35-000bcf92cd61
+          LOG_SOURCE_ID: 446745bd-8d80-81a6-bf0c-000b15f13183
